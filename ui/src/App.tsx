@@ -158,7 +158,7 @@ function MenuProps({ node, onChange }: PropEditorProps) {
             placeholder="Label"
           />
           <button className="btn-micro danger" onClick={() => removeOption(k)}>
-            \u2715
+            {"✕"}
           </button>
         </div>
       ))}
@@ -418,12 +418,12 @@ function FlowNode({ node, index, total, selected, onSelect, onRemove, onMoveUp, 
         <span className="flow-node-label">{meta?.label || node.type}</span>
         <span className="flow-node-actions">
           {index > 0 && (
-            <button className="btn-micro" onClick={(e) => { e.stopPropagation(); onMoveUp(); }}>\u2191</button>
+            <button className="btn-micro" onClick={(e) => { e.stopPropagation(); onMoveUp(); }}>{"↑"}</button>
           )}
           {index < total - 1 && (
-            <button className="btn-micro" onClick={(e) => { e.stopPropagation(); onMoveDown(); }}>\u2193</button>
+            <button className="btn-micro" onClick={(e) => { e.stopPropagation(); onMoveDown(); }}>{"↓"}</button>
           )}
-          <button className="btn-micro danger" onClick={(e) => { e.stopPropagation(); onRemove(); }}>\u2715</button>
+          <button className="btn-micro danger" onClick={(e) => { e.stopPropagation(); onRemove(); }}>{"✕"}</button>
         </span>
       </div>
       <div className="flow-node-summary">
@@ -438,7 +438,7 @@ function FlowNode({ node, index, total, selected, onSelect, onRemove, onMoveUp, 
         )}
         {node.type === "oscSend" && (
           <span className="summary-text">
-            {node.props.address as string} \u2192 {node.props.host as string}:{node.props.port as number}
+            {node.props.address as string} {"→"} {node.props.host as string}:{node.props.port as number}
           </span>
         )}
         {node.type === "apiCall" && (
@@ -448,7 +448,7 @@ function FlowNode({ node, index, total, selected, onSelect, onRemove, onMoveUp, 
         )}
         {node.type === "audioBridge" && (
           <span className="summary-text">
-            {node.props.sourceType as string} \u00B7 {node.props.direction as string}
+            {node.props.sourceType as string} {"·"} {node.props.direction as string}
           </span>
         )}
         {node.type === "realtimeAI" && (
@@ -458,7 +458,7 @@ function FlowNode({ node, index, total, selected, onSelect, onRemove, onMoveUp, 
           </span>
         )}
         {node.type === "transfer" && (
-          <span className="summary-text">\u2192 ext {(node.props.extension as string) || "?"}</span>
+          <span className="summary-text">{"→"} ext {(node.props.extension as string) || "?"}</span>
         )}
         {node.type === "menu" && (
           <div className="menu-preview">
@@ -640,7 +640,7 @@ function PropertiesPanel({
     return (
       <div className="props-panel empty">
         <div className="props-empty-state">
-          <span className="props-empty-icon">\u25CE</span>
+          <span className="props-empty-icon">{"◎"}</span>
           <p>Select an action node to edit its properties</p>
         </div>
       </div>
@@ -851,7 +851,7 @@ function PhonesPage({
               </div>
               {calls.proxyCalls.map((c) => (
                 <div key={c.callId} className="calls-table-row">
-                  <span className="call-id-cell">{c.callId.slice(0, 16)}\u2026</span>
+                  <span className="call-id-cell">{c.callId.slice(0, 16)}{"…"}</span>
                   <span>
                     <span className={`call-state-badge ${c.state}`}>{c.state}</span>
                   </span>
@@ -894,7 +894,7 @@ function PhonesPage({
         </div>
         <div className="phones-events-list">
           {events.length === 0 && (
-            <div className="phones-events-empty">Waiting for events\u2026</div>
+            <div className="phones-events-empty">{"Waiting for events…"}</div>
           )}
           {events.map((ev, i) => (
             <div className="phones-event-item" key={`${ev.timestamp}-${i}`}>
@@ -926,7 +926,7 @@ function ExportModal({ extensions, onClose }: { extensions: UIExtension[]; onClo
         <div className="modal-header">
           <h3>Export Configuration</h3>
           <button className="btn-micro" onClick={onClose}>
-            \u2715
+            {"✕"}
           </button>
         </div>
         <pre className="export-json">{JSON.stringify(exportData, null, 2)}</pre>
