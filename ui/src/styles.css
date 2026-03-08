@@ -1665,3 +1665,121 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ─── Tool Editor (realtimeAI) ──────────────────────────────────────────── */
+
+.tool-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.tool-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: var(--bg-raised);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.tool-card-header:hover {
+  background: var(--bg-hover);
+}
+
+.tool-card-name {
+  font-family: var(--font-mono);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.tool-card-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.tool-card-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.tool-card-body input,
+.tool-card-body select,
+.tool-card-body textarea {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 6px 8px;
+  font-size: 12px;
+  font-family: var(--font-body);
+  box-sizing: border-box;
+}
+
+.tool-card-body textarea.mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.tool-card-body label {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+}
+
+.tool-action-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--bg-base);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.tool-action-editor select,
+.tool-action-editor input {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 6px 8px;
+  font-size: 12px;
+  font-family: var(--font-body);
+  box-sizing: border-box;
+}
+
+.tool-action-row {
+  display: flex;
+  gap: 6px;
+}
+
+.tool-action-row input {
+  flex: 1;
+}
+
+.btn-add-tool {
+  background: none;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-dim);
+  padding: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  margin-top: 6px;
+  width: 100%;
+  transition: all 0.15s;
+}
+
+.btn-add-tool:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}

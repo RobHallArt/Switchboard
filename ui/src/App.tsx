@@ -57,7 +57,7 @@ const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
   apiCall: { url: "", method: "GET", thenAction: null },
   oscSend: { host: "127.0.0.1", port: 9000, address: "/trigger", args: [1] },
   audioBridge: { sourceType: "rtp", port: 5400, host: "", direction: "bidirectional", until: "dtmf" },
-  realtimeAI: { provider: "openai", model: "gpt-4o-realtime-preview", prompt: "", tools: [] },
+  realtimeAI: { provider: "openai", model: "gpt-4o-realtime-preview", voice: "alloy", prompt: "", tools: [] },
   transfer: { extension: "" },
   hangup: {},
 };
@@ -304,30 +304,220 @@ function AudioBridgeProps({ node, onChange }: PropEditorProps) {
   );
 }
 
-function RealtimeAIProps({ node, onChange }: PropEditorProps) {
+// ─── Tool Action Editors (for realtimeAI tools) ─────────────────────────────
+
+interface ToolActionEditorProps {
+  action: Record<string, unknown>;
+  onChange: (action: Record<string, unknown>) => void;
+}
+
+function ToolActionEditor({ action, onChange }: ToolActionEditorProps) {
+  const type = (action.type as string) || "oscSend";
   return (
-    <div className="prop-group">
-      <label>Provider</label>
+    <div className="tool-action-editor">
       <select
-        value={(node.props.provider as string) || "openai"}
-        onChange={(e) => onChange({ ...node.props, provider: e.target.value })}
+        value={type}
+        onChange={(e) => {
+          const t = e.target.value;
+          if (t === "oscSend") onChange({ type: t, host: "127.0.0.1", port: 9000, address: "/trigger", args: [] });
+          else if (t === "apiCall") onChange({ type: t, url: "", method: "POST" });
+          else if (t === "transfer") onChange({ type: t, extension: "" });
+          else if (t === "hangup") onChange({ type: t });
+        }}
       >
-        <option value="openai">OpenAI</option>
+        <option value="oscSend">OSC Send</option>
+        <option value="apiCall">API Call</option>
+        <option value="transfer">Transfer</option>
+        <option value="hangup">Hang Up</option>
       </select>
-      <label>Model</label>
-      <input
-        type="text"
-        value={(node.props.model as string) || ""}
-        onChange={(e) => onChange({ ...node.props, model: e.target.value })}
-      />
-      <label>System Prompt</label>
-      <textarea
-        value={(node.props.prompt as string) || ""}
-        onChange={(e) => onChange({ ...node.props, prompt: e.target.value })}
-        placeholder="You are a mysterious guide in an art exhibition..."
-        rows={4}
-      />
+
+      {type === "oscSend" && (
+        <>
+          <div className="tool-action-row">
+            <input
+              type="text" placeholder="Host"
+              value={(action.host as string) || "127.0.0.1"}
+              onChange={(e) => onChange({ ...action, host: e.target.value })}
+            />
+            <input
+              type="number" placeholder="Port"
+              value={(action.port as number) || 9000}
+              onChange={(e) => onChange({ ...action, port: parseInt(e.target.value) || 9000 })}
+              style={{ width: "80px" }}
+            />
+          </div>
+          <input
+            type="text" placeholder="Address e.g. /light/{tool.state}"
+            value={(action.address as string) || ""}
+            onChange={(e) => onChange({ ...action, address: e.target.value })}
+          />
+          <span className="hint">{"Use {tool.param} to insert AI arguments"}</span>
+        </>
+      )}
+
+      {type === "apiCall" && (
+        <>
+          <div className="tool-action-row">
+            <select
+              value={(action.method as string) || "POST"}
+              onChange={(e) => onChange({ ...action, method: e.target.value })}
+              style={{ width: "80px" }}
+            >
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+            </select>
+            <input
+              type="text" placeholder="URL"
+              value={(action.url as string) || ""}
+              onChange={(e) => onChange({ ...action, url: e.target.value })}
+            />
+          </div>
+          <span className="hint">{"AI arguments are sent as JSON body"}</span>
+        </>
+      )}
+
+      {type === "transfer" && (
+        <input
+          type="text" placeholder="Extension number"
+          value={(action.extension as string) || ""}
+          onChange={(e) => onChange({ ...action, extension: e.target.value })}
+        />
+      )}
     </div>
+  );
+}
+
+// ─── Single Tool Editor ──────────────────────────────────────────────────────
+
+interface ToolEditorProps {
+  tool: Record<string, unknown>;
+  onChange: (tool: Record<string, unknown>) => void;
+  onRemove: () => void;
+}
+
+function ToolEditor({ tool, onChange, onRemove }: ToolEditorProps) {
+  const [expanded, setExpanded] = useState(true);
+  return (
+    <div className="tool-card">
+      <div className="tool-card-header" onClick={() => setExpanded(!expanded)}>
+        <span className="tool-card-name">{(tool.name as string) || "Untitled tool"}</span>
+        <span className="tool-card-actions">
+          <button className="btn-micro danger" onClick={(e) => { e.stopPropagation(); onRemove(); }}>{"✕"}</button>
+        </span>
+      </div>
+      {expanded && (
+        <div className="tool-card-body">
+          <input
+            type="text" placeholder="Tool name (e.g. turn_on_light)"
+            value={(tool.name as string) || ""}
+            onChange={(e) => onChange({ ...tool, name: e.target.value })}
+          />
+          <input
+            type="text" placeholder="Description for the AI"
+            value={(tool.description as string) || ""}
+            onChange={(e) => onChange({ ...tool, description: e.target.value })}
+          />
+          <label>Parameters (JSON Schema)</label>
+          <textarea
+            value={(tool.parameters as string) || "{}"}
+            onChange={(e) => onChange({ ...tool, parameters: e.target.value })}
+            placeholder={'{"type":"object","properties":{"brightness":{"type":"number"}}}'}
+            rows={2}
+            className="mono"
+          />
+          <label>Action</label>
+          <ToolActionEditor
+            action={(tool.action as Record<string, unknown>) || { type: "oscSend", host: "127.0.0.1", port: 9000, address: "/trigger", args: [] }}
+            onChange={(action) => onChange({ ...tool, action })}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Realtime AI Props ───────────────────────────────────────────────────────
+
+function RealtimeAIProps({ node, onChange }: PropEditorProps) {
+  const tools = (node.props.tools || []) as Record<string, unknown>[];
+
+  const addTool = () => {
+    onChange({
+      ...node.props,
+      tools: [...tools, {
+        name: "",
+        description: "",
+        parameters: "{}",
+        action: { type: "oscSend", host: "127.0.0.1", port: 9000, address: "/trigger", args: [] },
+      }],
+    });
+  };
+
+  const updateTool = (idx: number, updated: Record<string, unknown>) => {
+    const arr = [...tools];
+    arr[idx] = updated;
+    onChange({ ...node.props, tools: arr });
+  };
+
+  const removeTool = (idx: number) => {
+    onChange({ ...node.props, tools: tools.filter((_, i) => i !== idx) });
+  };
+
+  return (
+    <>
+      <div className="prop-group">
+        <label>Provider</label>
+        <select
+          value={(node.props.provider as string) || "openai"}
+          onChange={(e) => onChange({ ...node.props, provider: e.target.value })}
+        >
+          <option value="openai">OpenAI</option>
+        </select>
+      </div>
+      <div className="prop-group">
+        <label>Model</label>
+        <input
+          type="text"
+          value={(node.props.model as string) || "gpt-4o-realtime-preview"}
+          onChange={(e) => onChange({ ...node.props, model: e.target.value })}
+        />
+      </div>
+      <div className="prop-group">
+        <label>Voice</label>
+        <select
+          value={(node.props.voice as string) || "alloy"}
+          onChange={(e) => onChange({ ...node.props, voice: e.target.value })}
+        >
+          {["alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "verse"].map((v) => (
+            <option key={v} value={v}>{v}</option>
+          ))}
+        </select>
+      </div>
+      <div className="prop-group">
+        <label>System Prompt</label>
+        <textarea
+          value={(node.props.prompt as string) || ""}
+          onChange={(e) => onChange({ ...node.props, prompt: e.target.value })}
+          placeholder="You are a mysterious guide in an art exhibition..."
+          rows={4}
+        />
+        <span className="hint">{"Use {response.field} for API data"}</span>
+      </div>
+      <div className="prop-group">
+        <label>Tools</label>
+        <span className="hint">{"Actions the AI can trigger during the conversation"}</span>
+        {tools.map((tool, idx) => (
+          <ToolEditor
+            key={idx}
+            tool={tool}
+            onChange={(t) => updateTool(idx, t)}
+            onRemove={() => removeTool(idx)}
+          />
+        ))}
+        <button className="btn-add-tool" onClick={addTool}>+ Add Tool</button>
+      </div>
+    </>
   );
 }
 

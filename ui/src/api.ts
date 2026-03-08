@@ -111,6 +111,18 @@ function actionToNode(action: ServerAction): UINode {
     };
   }
 
+  // realtimeAI: stringify tool parameters for UI editing
+  if (type === "realtimeAI" && rest.tools) {
+    const tools = (rest.tools as Record<string, unknown>[]).map((t) => {
+      const params = t.parameters;
+      return {
+        ...t,
+        parameters: typeof params === "object" ? JSON.stringify(params) : params,
+      };
+    });
+    return { id, type, props: { ...rest, tools } };
+  }
+
   return { id, type, props: rest };
 }
 
@@ -158,6 +170,18 @@ function nodeToAction(node: UINode): ServerAction {
           ? { type: "sequence", steps: thenNodes.map(nodeToAction) }
           : null,
     };
+  }
+
+  // realtimeAI: parse tool parameters from JSON strings to objects
+  if (type === "realtimeAI" && props.tools) {
+    const tools = (props.tools as Record<string, unknown>[]).map((t) => {
+      let params = t.parameters;
+      if (typeof params === "string") {
+        try { params = JSON.parse(params); } catch { params = {}; }
+      }
+      return { ...t, parameters: params };
+    });
+    return { type, ...props, tools };
   }
 
   // Generic: spread props

@@ -6,6 +6,7 @@ import type { ActionConfig, FlowConfig } from "./config";
 import { getAudioData, getFlowExtension } from "./config";
 import { sendOSC } from "../osc/client";
 import { textToSpeech } from "../media/tts";
+import { bridgeToRealtimeAI, type RealtimeAIConfig } from "../integrations/openai-realtime";
 import type { EventBus } from "../api/events";
 
 export interface ExecutorContext {
@@ -45,6 +46,9 @@ export async function executeFlow(flow: ActionConfig[], ctx: ExecutorContext): P
           break;
         case "oscSend":
           await handleOscSend(action as { type: "oscSend"; host: string; port: number; address: string; args: any[] }, ctx);
+          break;
+        case "realtimeAI":
+          await handleRealtimeAI(action as unknown as RealtimeAIConfig & { type: "realtimeAI" }, ctx);
           break;
         case "hangup":
           await ctx.session.hangup();
@@ -140,6 +144,18 @@ async function handleOscSend(
     typeof a === "string" ? interpolate(a, ctx.session.context) : a
   );
   await sendOSC(action.host, action.port, address, args);
+}
+
+async function handleRealtimeAI(
+  action: RealtimeAIConfig & { type: "realtimeAI" },
+  ctx: ExecutorContext
+): Promise<void> {
+  const prompt = interpolate(action.prompt || "", ctx.session.context);
+  await bridgeToRealtimeAI(
+    ctx.session,
+    { ...action, prompt },
+    ctx.eventBus
+  );
 }
 
 async function handleTransfer(

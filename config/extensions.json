@@ -99,5 +99,75 @@
         "extension": "201"
       }
     ]
+  },
+  {
+    "number": "400",
+    "name": "New Extension",
+    "flow": [
+      {
+        "type": "realtimeAI",
+        "provider": "openai",
+        "model": "gpt-4o-realtime-preview",
+        "voice": "alloy",
+        "prompt": "You are light controlling elf. Your job is to turn on the light, but only after the person asking for the light to be switched on has solved a riddle. Once the user has completed the riddle and you have turned on the light and finished speaking, hang up the call.",
+        "tools": [
+          {
+            "name": "turn_on_light",
+            "description": "This tool when called, turns on the light in the room",
+            "parameters": {},
+            "action": {
+              "type": "oscSend",
+              "host": "127.0.0.1",
+              "port": 9000,
+              "address": "/lightOn",
+              "args": []
+            }
+          },
+          {
+            "name": "hang_up_phone",
+            "description": "Hang Up the phone",
+            "parameters": {},
+            "action": {
+              "type": "hangup"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": "500",
+    "name": "New Extension",
+    "flow": [
+      {
+        "type": "realtimeAI",
+        "provider": "openai",
+        "model": "gpt-4o-realtime-preview",
+        "voice": "ash",
+        "prompt": "you are pretending to be HAL from 2000 spaceodyssey for an escape room. you have a tool to open the pod bay door but you need convincing to do it. you should put up mild resistance before opening the door you should only call the tool to open the door once you have said that the door is open. once the door is open and you have finished speaking, hang up the call.",
+        "tools": [
+          {
+            "name": "open_door",
+            "description": "Open the Door, (triggers an escape room animation)",
+            "parameters": {},
+            "action": {
+              "type": "oscSend",
+              "host": "127.0.0.1",
+              "port": 9000,
+              "address": "/openDoor",
+              "args": []
+            }
+          },
+          {
+            "name": "hang_up",
+            "description": "Hang up the call",
+            "parameters": {},
+            "action": {
+              "type": "hangup"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

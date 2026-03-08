@@ -13,7 +13,7 @@ A lightweight SIP server and visual flow editor for creating interactive telepho
 | **Phase 3** — Flow Runtime | ✅ COMPLETE | Config loader, CallSession, executor, router integration |
 | **Phase 4** — OSC Integration | ✅ COMPLETE | Send only; receive deferred |
 | **Phase 5** — Audio Bridge | ❌ NOT STARTED | RTP relay and WebSocket bridge not implemented |
-| **Phase 6** — OpenAI Realtime | ❌ NOT STARTED | UI node type defined but no server-side implementation |
+| **Phase 6** — OpenAI Realtime | ✅ COMPLETE | WebSocket bridge with bidirectional G.711 audio, VAD, tool calls |
 | **Phase 7** — SIP Trunk Client | ❌ NOT STARTED | No trunk.ts file exists |
 | **Phase 8** — UI Server & Live Connection | ✅ COMPLETE | HTTP API + WebSocket events fully working |
 | **Phase 9** — Polish | 🟨 PARTIAL | API-based config reload works; audio manager, simulator, debug UI not started |
@@ -485,7 +485,17 @@ function interpolate(template: string, context: Record<string, any>): string {
 
 ---
 
-## Phase 6 — OpenAI Realtime API Bridge ❌ NOT STARTED
+## Phase 6 — OpenAI Realtime API Bridge ✅ COMPLETE
+
+**Implemented files:**
+- `src/integrations/openai-realtime.ts` — WebSocket bridge to OpenAI Realtime API
+  - Bidirectional G.711 audio (µ-law or A-law) — no resampling needed
+  - Server VAD for turn detection
+  - Tool/function call execution (oscSend, apiCall handlers)
+  - Interruption handling (drops queued audio when user speaks)
+  - Whisper transcription of user input
+- Executor handler: `realtimeAI` action with template interpolation on prompt
+- UI: Voice selector, model, system prompt configuration
 
 ### 6.1 Session Management
 
@@ -660,7 +670,7 @@ No heavy frameworks. No Overkill.
 | 6 | 4.1 | ✅ DONE | OSC sending — can trigger installations |
 | 7 | 5.1 | ❌ TODO | Audio bridge — caller hears external audio sources |
 | 8 | 2.5 | ✅ DONE | TTS — text can be spoken to callers |
-| 9 | 6.1–6.2 | ❌ TODO | OpenAI Realtime bridge — AI voice on a phone line |
+| 9 | 6.1–6.2 | ✅ DONE | OpenAI Realtime bridge — AI voice on a phone line |
 | 10 | 7.1–7.2 | ❌ TODO | SIP trunk — reachable from the outside world |
 | 11 | 8.1–8.2 | ✅ DONE | UI API and live updates |
 | 12 | 9.x | 🟨 PARTIAL | Polish, hot reload, simulator, monitoring |
