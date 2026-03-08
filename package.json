@@ -1,0 +1,15 @@
+{
+  "name": "switchboard",
+  "version": "0.1.0",
+  "description": "Lightweight SIP server and visual flow editor for interactive telephone experiences",
+  "scripts": {
+    "dev": "bun --watch run src/index.ts",
+    "start": "bun run src/index.ts",
+    "test": "bun test",
+    "build:ui": "cd ui && bun install && bunx tsc --noEmit && bunx vite build",
+    "dev:ui": "cd ui && bunx vite"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}

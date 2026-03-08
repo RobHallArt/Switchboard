@@ -1,0 +1,103 @@
+[
+  {
+    "number": "100",
+    "name": "Welcome Line",
+    "flow": [
+      {
+        "type": "oscSend",
+        "host": "127.0.0.1",
+        "port": 9000,
+        "address": "/call/start",
+        "args": [
+          1
+        ]
+      },
+      {
+        "type": "playAudio",
+        "src": "./audio/welcome.wav"
+      },
+      {
+        "type": "hangup"
+      }
+    ],
+    "onHangup": [
+      {
+        "type": "oscSend",
+        "host": "127.0.0.1",
+        "port": 9000,
+        "address": "/hangup",
+        "args": [
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "number": "101",
+    "name": "Test",
+    "flow": [
+      {
+        "type": "playTTS",
+        "text": "What is the meaning of life, press 1,2 or 3"
+      },
+      {
+        "type": "menu",
+        "options": {
+          "1": {
+            "label": "Option 1",
+            "action": {
+              "type": "sequence",
+              "steps": [
+                {
+                  "type": "playTTS",
+                  "text": "Test1"
+                }
+              ]
+            }
+          },
+          "2": {
+            "label": "Option 2",
+            "action": {
+              "type": "sequence",
+              "steps": [
+                {
+                  "type": "playTTS",
+                  "text": "TEst2"
+                },
+                {
+                  "type": "transfer",
+                  "extension": "201"
+                }
+              ]
+            }
+          },
+          "3": {
+            "label": "Option 3",
+            "action": {
+              "type": "sequence",
+              "steps": [
+                {
+                  "type": "playTTS",
+                  "text": "Test3"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "type": "hangup"
+      }
+    ]
+  },
+  {
+    "number": "102",
+    "name": "New Extension",
+    "flow": [
+      {
+        "type": "transfer",
+        "extension": "201"
+      }
+    ]
+  }
+]
